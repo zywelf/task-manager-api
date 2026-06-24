@@ -1,6 +1,7 @@
 import { Response } from "express";
 import prisma from "../lib/prisma";
 import { AuthRequest } from "../middleware/authMiddleware";
+import { createTaskSchema, updateTaskSchema } from "../schemas/taskSchema";
 
 export const getTasks = async (req: AuthRequest, res: Response) => {
     try {
@@ -15,13 +16,13 @@ export const getTasks = async (req: AuthRequest, res: Response) => {
 
 export const createTasks = async (req: AuthRequest, res: Response) => {
     try {
-        const { title, description } = req.body;
+        const result = createTaskSchema.safeParse(req.body);
 
-        if (!title) {
-            return res
-                .status(400)
-                .json({ message: "Il titolo è obbligatorio" });
+        if(!result.success) {
+            return res.status(400).json({ errors: result.error.issues })
         }
+
+        const { title, description } = result.data;
 
         const task = await prisma.task.create({
             data: {
@@ -40,7 +41,12 @@ export const createTasks = async (req: AuthRequest, res: Response) => {
 export const updateTask = async (req: AuthRequest, res: Response) => {
     try {
         const id = String(req.params.id)
-        const { title, description, completed } = req.body;
+
+        const result = updateTaskSchema.safeParse(req.body);
+
+        if(!result.success) {
+            return res.status(400).json({ errors: result.error.issues })
+        }
 
         const task = await prisma.task.findUnique({
             where: { id: parseInt(id) },
@@ -52,7 +58,7 @@ export const updateTask = async (req: AuthRequest, res: Response) => {
 
         const updatedTask = await prisma.task.update({
             where: { id: parseInt(id) },
-            data: { title, description, completed },
+            data: result.data
         });
 
         res.json(updatedTask);

@@ -2,16 +2,17 @@ import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import prisma from "../lib/prisma";
+import { registerSchema, loginSchema } from "../schemas/authSchema";
 
 export const register = async (req: Request, res: Response) => {
     try {
-        const { name, email, password } = req.body;
+        const result = registerSchema.safeParse(req.body);
 
-        if (!name || !email || !password) {
-            return res
-                .status(400)
-                .json({ message: "Tutti i campi sono obbligatori" });
+        if (!result.success) {
+            return res.status(400).json({ errors: result.error.issues });
         }
+
+        const { name, email, password } = result.data;
 
         const existingUser = await prisma.user.findUnique({
             where: { email },
@@ -38,37 +39,43 @@ export const register = async (req: Request, res: Response) => {
 };
 
 export const login = async (req: Request, res: Response) => {
-    const { email, password } = req.body;
+    try {
+        const result = loginSchema.safeParse(req.body);
 
-    if (!email || !password) {
-        return res
-            .status(400)
-            .json({ message: "Email e password obbligatori" });
+        if (!result.success) {
+            return res
+                .status(400)
+                .json({ errors: result.error.issues });
+        }
+
+        const { email, password } = result.data;
+
+        const user = await prisma.user.findUnique({
+            where: { email },
+        });
+
+        if (!user) {
+            return res.status(401).json({ message: "Credenziali non valide" });
+        }
+
+        const isPasswordValid = await bcrypt.compare(password, user.password);
+
+        if (!isPasswordValid) {
+            return res.status(401).json({ message: "Credenziali non valide" });
+        }
+
+        const token = jwt.sign(
+            { userId: user.id, email: user.email },
+            process.env.JWT_SECRET as string,
+            { expiresIn: "7d" },
+        );
+
+        res.json({
+            message: "Login effettuato",
+            token,
+            user: { id: user.id, name: user.name, email: user.email },
+        });
+    } catch {
+        res.status(500).json({ message: "Errore interno del server" });
     }
-
-    const user = await prisma.user.findUnique({
-        where: { email },
-    });
-
-    if (!user) {
-        return res.status(401).json({ message: "Credenziali non valide" });
-    }
-
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-
-    if (!isPasswordValid) {
-        return res.status(401).json({ message: "Credenziali non valide" });
-    }
-
-    const token = jwt.sign(
-        { userId: user.id, email: user.email },
-        process.env.JWT_SECRET as string,
-        { expiresIn: "7d" },
-    );
-
-    res.json({
-        message: "Login effettuato",
-        token,
-        user: { id: user.id, name: user.name, email: user.email },
-    });
 };
