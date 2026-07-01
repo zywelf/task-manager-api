@@ -55,19 +55,19 @@ npm run dev
 
 ### Auth
 
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| POST | /api/auth/register | Register a new user | No |
-| POST | /api/auth/login | Login and get JWT token | No |
+| Method | Endpoint           | Description             | Auth |
+| ------ | ------------------ | ----------------------- | ---- |
+| POST   | /api/auth/register | Register a new user     | No   |
+| POST   | /api/auth/login    | Login and get JWT token | No   |
 
 ### Tasks
 
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| GET | /api/tasks | Get all user tasks | Yes |
-| POST | /api/tasks | Create a new task | Yes |
-| PUT | /api/tasks/:id | Update a task | Yes |
-| DELETE | /api/tasks/:id | Delete a task | Yes |
+| Method | Endpoint       | Description        | Auth |
+| ------ | -------------- | ------------------ | ---- |
+| GET    | /api/tasks     | Get all user tasks | Yes  |
+| POST   | /api/tasks     | Create a new task  | Yes  |
+| PUT    | /api/tasks/:id | Update a task      | Yes  |
+| DELETE | /api/tasks/:id | Delete a task      | Yes  |
 
 ## Authentication
 
@@ -78,8 +78,8 @@ Get the token by calling `POST /api/auth/login`.
 
 ## Environment Variables
 
-| Variable | Description |
-|----------|-------------|
+| Variable     | Description                  |
+| ------------ | ---------------------------- |
 | DATABASE_URL | PostgreSQL connection string |
-| JWT_SECRET | Secret key for JWT signing |
-| PORT | Server port (default: 3000) |
+| JWT_SECRET   | Secret key for JWT signing   |
+| PORT         | Server port (default: 3000)  |

@@ -8,18 +8,17 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5433:5432"
-
+      - '5433:5432'
 
   api:
     build: .
     ports:
-      - "3000:3000"
+      - '3000:3000'
 
     environment:
       DATABASE_URL: postgres://postgres:postgres@db:5432/task_manager
       JWT_SECRET: ${JWT_SECRET}
-      PORT: 3000  
+      PORT: 3000
     depends_on:
       - db
 
