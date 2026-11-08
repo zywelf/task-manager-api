@@ -9,7 +9,7 @@ RUN npm install
 
 COPY . .
 
-RUN npm run build
+RUN npx prisma generate && npm run build
 
 EXPOSE 3000
 
